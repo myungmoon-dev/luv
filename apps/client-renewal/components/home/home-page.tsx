@@ -4,15 +4,30 @@ import { useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  House,
+  MapPin,
+  Radio,
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { getLive } from "@/lib/api-youtube";
 import { getHomeYoutube, getHomeImages } from "@/lib/api-home";
 import { getYoutubeIdFromUrl } from "@/lib/youtube-id";
 
 import { VideosSection } from "./videos-section";
 import { YoutubeVideo } from "@/components/youtube/youtube-video";
+
+/**
+ * 히어로 버튼 공통 스타일.
+ * ui/Button(default variant)은 링크일 때 `[a]:hover:bg-primary/80`(거의 검정)이 우선 적용돼
+ * 지정한 hover 색이 무시되므로 Link에 직접 스타일을 준다.
+ */
+const HERO_BTN =
+  "inline-flex h-12 items-center justify-center gap-2 border px-4 text-[15px] font-semibold transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#2453C9] focus-visible:ring-offset-2 sm:h-14 sm:min-w-[200px] sm:px-7 sm:text-base";
 
 function TopHeroYoutube({ youtubeUrl }: { youtubeUrl?: string }) {
   const videoId = youtubeUrl ? getYoutubeIdFromUrl(youtubeUrl) : null;
@@ -147,25 +162,28 @@ export function HomePage() {
                   사랑의 시작, 명문교회에 오신 것을 환영합니다!
                 </p>
               </div>
-              <div className="flex gap-4">
-                <Button
-                  asChild
-                  className="rounded-none border-0 bg-[#1e2a4a] px-6 py-4 text-sm tracking-wider text-white hover:bg-[#2d3a5a] sm:px-8 sm:py-6"
+              {/* 주 버튼(라이브, 채움) / 보조 버튼(가정 예배, 테두리) — 모바일은 2열 같은 너비 */}
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-4">
+                <Link
+                  href={live?.url || "https://www.youtube.com/@myungmoonchurch"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group ${HERO_BTN} border-[#1e2a4a] bg-[#1e2a4a] text-white hover:border-[#2B3D6B] hover:bg-[#2B3D6B] active:bg-[#16213D]`}
                 >
-                  <Link
-                    href={live?.url || "https://www.youtube.com/@myungmoonchurch"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    유튜브 라이브
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  className="rounded-none border-0 bg-[#1e2a4a] px-6 py-4 text-sm tracking-wider text-white hover:bg-[#2d3a5a] sm:px-8 sm:py-6"
+                  <Radio className="size-[18px] shrink-0" aria-hidden />
+                  유튜브 라이브
+                  <ArrowUpRight
+                    className="size-4 shrink-0 opacity-70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </Link>
+                <Link
+                  href="/discipleship/family-worship"
+                  className={`${HERO_BTN} border-[#1e2a4a] bg-white text-[#1e2a4a] hover:bg-[#EEF1F7] active:bg-[#E2E7F0]`}
                 >
-                  <Link href="/discipleship/family-worship">가정 예배</Link>
-                </Button>
+                  <House className="size-[18px] shrink-0" aria-hidden />
+                  가정 예배
+                </Link>
               </div>
             </div>
           </div>
@@ -177,24 +195,34 @@ export function HomePage() {
               <HomeImageCarousel images={homeImages} />
 
               <div className="md:max-w-md">
-                <h2 className="text-nowrap text-3xl font-bold text-[#1e2a4a] sm:text-4xl">
-                  처음오셨나요?
+                {/* 밑줄 장식 대신 영문 소제목(히어로 "LOVE BEGINS"와 같은 결) */}
+                <p className="text-[13px] font-semibold tracking-[0.2em] text-[#2453C9]">WELCOME</p>
+                <h2 className="mt-3 text-nowrap text-3xl font-bold text-[#1e2a4a] sm:text-4xl">
+                  처음 오셨나요?
                 </h2>
-                <div className="my-6 h-[2px] w-16 bg-[#1e2a4a]" />
-                <p className="text-lg leading-relaxed text-[#496674]">
+                <p className="mt-5 text-lg leading-relaxed text-[#496674]">
                   여러분의 방문을 진심으로 환영합니다!
                   <br />
                   예배 안내와 오시는 방법 등 처음 방문 시
                   <br />
                   필요한 모든 정보를 확인해 보세요.
                 </p>
-                <div className="mt-8">
-                  <Button
-                    asChild
-                    className="rounded-none border-0 bg-[#1e2a4a] px-8 py-6 text-sm tracking-wider text-white hover:bg-[#2d3a5a]"
+                {/* 주: 예배 안내·오시는 길(본문 문구와 일치) / 보조: 최신 주보 바로 열기 */}
+                <div className="mt-8 grid grid-cols-2 gap-3 sm:w-[360px]">
+                  <Link
+                    href="/about/services"
+                    className="inline-flex h-12 items-center justify-center gap-1.5 border border-[#1e2a4a] bg-[#1e2a4a] px-4 text-[15px] font-semibold text-white outline-none transition-colors duration-200 hover:border-[#2B3D6B] hover:bg-[#2B3D6B] focus-visible:ring-2 focus-visible:ring-[#2453C9] focus-visible:ring-offset-2 active:bg-[#16213D] sm:px-6"
                   >
-                    <Link href="/about/leadership">더 알아보기</Link>
-                  </Button>
+                    <MapPin className="size-[18px] shrink-0" aria-hidden />
+                    예배 안내
+                  </Link>
+                  <Link
+                    href="/news/bulletins?latest=1"
+                    className="inline-flex h-12 items-center justify-center gap-1.5 border border-[#1e2a4a] bg-white px-4 text-[15px] font-semibold text-[#1e2a4a] outline-none transition-colors duration-200 hover:bg-[#EEF1F7] focus-visible:ring-2 focus-visible:ring-[#2453C9] focus-visible:ring-offset-2 active:bg-[#E2E7F0] sm:px-6"
+                  >
+                    <FileText className="size-[18px] shrink-0" aria-hidden />
+                    이번 주 주보
+                  </Link>
                 </div>
               </div>
             </div>
@@ -216,12 +244,12 @@ export function HomePage() {
               {"다양한 프로그램과 예배가 준비되어 있습니다."}
             </p>
             <div className="mt-10">
-              <Button
-                asChild
-                className="rounded-none border-0 bg-white px-8 py-6 text-sm tracking-wider text-[#1e2a4a] hover:bg-white/90"
+              <Link
+                href="/education"
+                className="inline-flex h-12 items-center justify-center bg-white px-8 text-sm font-medium tracking-wider text-[#1e2a4a] outline-none transition-colors duration-200 hover:bg-[#E3E8F2] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e2a4a] active:bg-[#D5DCEA]"
               >
-                <Link href="/education">더 알아보기</Link>
-              </Button>
+                더 알아보기
+              </Link>
             </div>
           </div>
         </section>
