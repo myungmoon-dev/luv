@@ -2,10 +2,10 @@ import { IBulletin } from "type";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { ScrollArea } from "../ui/scroll-area";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { usePatchBulletin } from "@/query/bulletin";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import DatePicker from "../common/DatePicker";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, X, ImagePlus } from "lucide-react";
@@ -29,7 +29,7 @@ const BulletinDetailDialog = ({ bulletin, onClose, onSuccess }: BulletinDetailDi
 
   const { mutate, isPending } = usePatchBulletin();
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<EditForm>();
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<EditForm>();
 
   useEffect(() => {
     if (bulletin && isEditing) {
@@ -97,12 +97,13 @@ const BulletinDetailDialog = ({ bulletin, onClose, onSuccess }: BulletinDetailDi
             <form id="edit-form" onSubmit={handleSubmit(onSubmit)} className="mt-3 flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label className="text-sm">날짜</Label>
-                <Input
-                  {...register("date", {
-                    required: "날짜를 입력해주세요.",
-                    pattern: { value: /^\d{4}-\d{2}-\d{2}$/, message: "YYYY-MM-DD 형식으로 입력해주세요." },
-                  })}
-                  placeholder="YYYY-MM-DD"
+                <Controller
+                  control={control}
+                  name="date"
+                  rules={{ required: "날짜를 선택해주세요." }}
+                  render={({ field }) => (
+                    <DatePicker value={field.value} onChange={field.onChange} sundayOnly />
+                  )}
                 />
                 {errors.date && <p className="text-destructive text-xs">{errors.date.message}</p>}
               </div>

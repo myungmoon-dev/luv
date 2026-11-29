@@ -1,7 +1,8 @@
 import { usePostYoutubeLink, usePutVideo } from "@/query/youtube";
 import getYoutubeId from "@/utils/getYoutubeId";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import DatePicker from "../common/DatePicker";
 import { IYoutube, IYoutubeForm, YoutubeType } from "type";
 import { Button } from "../ui/button";
 import {
@@ -23,6 +24,9 @@ interface YoutubeFormDialogProps {
   editTarget?: IYoutube | null;
 }
 
+/** 주일 영상(주일예배·주일청년·주일찬양)은 달력에서 일요일만 선택 가능 */
+const SUNDAY_ONLY_TYPES: YoutubeType[] = ["main", "youth", "afternoon"];
+
 interface FormValues {
   url: string;
   title: string;
@@ -35,6 +39,7 @@ const YoutubeFormDialog = ({ open, onClose, option, editTarget }: YoutubeFormDia
   const isEdit = !!editTarget;
   const isShowAllFields = option !== "shorts" && option !== "live";
   const isShowMainText = option !== "video";
+  const isSundayOnly = SUNDAY_ONLY_TYPES.includes(option);
 
   const queryClient = useQueryClient();
   const { mutate: postMutate, isPending: isPostPending } = usePostYoutubeLink(option);
@@ -43,6 +48,7 @@ const YoutubeFormDialog = ({ open, onClose, option, editTarget }: YoutubeFormDia
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -143,15 +149,17 @@ const YoutubeFormDialog = ({ open, onClose, option, editTarget }: YoutubeFormDia
               </FormField>
 
               <FormField label="날짜" required error={errors.date?.message}>
-                <Input
-                  {...register("date", {
-                    required: "날짜를 입력해주세요.",
-                    pattern: {
-                      value: /^\d{4}-\d{2}-\d{2}$/,
-                      message: "YYYY-MM-DD 형식으로 입력해주세요.",
-                    },
-                  })}
-                  placeholder="ex) 2024-01-01"
+                <Controller
+                  control={control}
+                  name="date"
+                  rules={{ required: "날짜를 선택해주세요." }}
+                  render={({ field }) => (
+                    <DatePicker
+                      value={field.value}
+                      onChange={field.onChange}
+                      sundayOnly={isSundayOnly}
+                    />
+                  )}
                 />
               </FormField>
 

@@ -1,5 +1,7 @@
 import { usePostBulletin } from "@/query/bulletin";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import DatePicker from "../common/DatePicker";
+import { getBulletinTitle } from "@/utils/bulletinTitle";
 import { useRef } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -16,7 +18,6 @@ interface BulletinFormDialogProps {
 
 interface FormValues {
   date: string;
-  title: string;
   images: FileList;
 }
 
@@ -40,6 +41,7 @@ const BulletinFormDialog = ({ open, onClose, onSuccess }: BulletinFormDialogProp
   } = useForm<FormValues>();
 
   const watchedImages = useWatch({ control, name: "images" });
+  const watchedDate = useWatch({ control, name: "date" });
   const selectedFiles = watchedImages ? Array.from(watchedImages) : [];
 
   const { ref: registerRef, ...registerRest } = register("images", {
@@ -65,7 +67,8 @@ const BulletinFormDialog = ({ open, onClose, onSuccess }: BulletinFormDialogProp
   const onSubmit = (data: FormValues) => {
     const formData = new FormData();
     formData.append("date", data.date);
-    formData.append("title", data.title);
+    // 제목은 입력받지 않고 날짜로 자동 생성 (예: 2026년 11월 첫째 주 주보)
+    formData.append("title", getBulletinTitle(data.date));
     Array.from(data.images).forEach((file) => {
       formData.append("pdf", file);
     });
@@ -89,23 +92,23 @@ const BulletinFormDialog = ({ open, onClose, onSuccess }: BulletinFormDialogProp
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 pt-2">
           <FormField label="날짜" required error={errors.date?.message}>
-            <Input
-              {...register("date", {
-                required: "날짜를 입력해주세요.",
-                pattern: {
-                  value: /^\d{4}-\d{2}-\d{2}$/,
-                  message: "YYYY-MM-DD 형식으로 입력해주세요.",
-                },
-              })}
-              placeholder="YYYY-MM-DD"
+            <Controller
+              control={control}
+              name="date"
+              rules={{ required: "날짜를 선택해주세요." }}
+              render={({ field }) => (
+                <DatePicker
+                  value={field.value}
+                  sundayOnly
+                  onChange={field.onChange}
+                />
+              )}
             />
-          </FormField>
-
-          <FormField label="제목" required error={errors.title?.message}>
-            <Input
-              {...register("title", { required: "제목을 입력해주세요." })}
-              placeholder="ex) 2024년 1월 첫째주"
-            />
+            {watchedDate && (
+              <p className="text-xs text-muted-foreground">
+                제목: {getBulletinTitle(watchedDate)} (자동)
+              </p>
+            )}
           </FormField>
 
           <FormField label="PDF 파일" required error={errors.images?.message}>
