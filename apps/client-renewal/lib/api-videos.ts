@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { getYoutubeIdFromUrl } from "@/lib/youtube-id";
 import type { IYoutube, YoutubeType } from "type";
 
 /** GET /api/videos 페이지 항목 (인터셉터 적용 후 본문은 { content, totalElements }) */
@@ -29,7 +30,10 @@ function unwrapPayload(raw: unknown): unknown {
   return raw;
 }
 
-function parseVideoListPayload(payload: unknown): { items: VideoListItemDto[]; totalElements: number } {
+function parseVideoListPayload(payload: unknown): {
+  items: VideoListItemDto[];
+  totalElements: number;
+} {
   const data = unwrapPayload(payload);
 
   if (Array.isArray(data)) {
@@ -82,13 +86,42 @@ export async function getVideosPage(params: GetVideosPageParams): Promise<{
   };
 }
 
-/** 설교 목록 페이지 크기 (API `size`와 동일) */
+/** 설교 목록 페이지 크기 */
 export const SERMONS_PAGE_SIZE = 10;
 
-/** 설교·찬양 보드: type 선택 가능, `apiPage`는 서버 기준 0부터 */
-export async function getSermonsVideosPage(
-  apiPage: number,
-  type?: YoutubeType,
-): Promise<{ videos: IYoutube[]; totalElements: number }> {
-  return getVideosPage({ type, page: apiPage, size: SERMONS_PAGE_SIZE });
+/** 비공개 필터링을 위해 한 번에 가져올 최대 개수 (전체 영상 수보다 넉넉히) */
+const ALL_VIDEOS_SIZE = 1000;
+
+/**
+ * 비공개·삭제된 유튜브 영상을 목록에서 뺀다(`/youtube-status` 서버 확인).
+ * 확인에 실패하면 원래 목록을 그대로 돌려준다.
+ */
+export async function filterPlayableVideos(videos: IYoutube[]): Promise<IYoutube[]> {
+  const ids = videos.map((v) => getYoutubeIdFromUrl(v.url)).filter((id): id is string => !!id);
+  if (ids.length === 0) return videos;
+  try {
+    const res = await fetch("/youtube-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
+    if (!res.ok) return videos;
+    const { unavailable } = (await res.json()) as { unavailable?: string[] };
+    const blocked = new Set(unavailable ?? []);
+    return videos.filter((v) => {
+      const id = getYoutubeIdFromUrl(v.url);
+      return !id || !blocked.has(id);
+    });
+  } catch {
+    return videos;
+  }
+}
+
+/**
+ * 설교·찬양 보드용: 해당 타입 전체를 받아 재생 불가 영상을 뺀 목록.
+ * 페이지 나눔은 화면에서 처리한다(서버 페이지 단위로 거르면 페이지마다 개수가 들쭉날쭉해지므로).
+ */
+export async function getPlayableVideos(type?: YoutubeType): Promise<IYoutube[]> {
+  const { videos } = await getVideosPage({ type, page: 0, size: ALL_VIDEOS_SIZE });
+  return filterPlayableVideos(videos);
 }

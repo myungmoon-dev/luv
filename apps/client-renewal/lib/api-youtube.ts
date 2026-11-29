@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { getVideosPage } from "@/lib/api-videos";
+import { filterPlayableVideos, getVideosPage } from "@/lib/api-videos";
 import type { IGetYoutubeResponse, YoutubeType } from "type";
 import type { IGetLiveResponse } from "type/src/youtube";
 
@@ -19,6 +19,8 @@ export async function getYoutube(
 ): Promise<IGetYoutubeResponse> {
   const page = options?.page ?? DEFAULT_YOUTUBE_PAGE;
   const size = options?.size ?? DEFAULT_YOUTUBE_PAGE_SIZE;
-  const { videos, totalElements } = await getVideosPage({ type, page, size });
-  return { videos, totalVideos: totalElements };
+  const { videos } = await getVideosPage({ type, page, size });
+  // 비공개·삭제된 영상은 빼고 노출
+  const playable = await filterPlayableVideos(videos);
+  return { videos: playable, totalVideos: playable.length };
 }

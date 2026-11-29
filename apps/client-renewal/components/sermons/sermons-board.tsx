@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 
 import { NewsPagination } from "@/components/news/news-pagination";
 import { Button } from "@/components/ui/button";
-import { getSermonsVideosPage, SERMONS_PAGE_SIZE } from "@/lib/api-videos";
+import { getPlayableVideos, SERMONS_PAGE_SIZE } from "@/lib/api-videos";
 import { SERMON_CATEGORY_LABEL, SERMON_LIST_TYPES } from "@/lib/sermons/sermon-categories";
 import { getYoutubeIdFromUrl } from "@/lib/youtube-id";
 import { cn } from "@/lib/utils";
@@ -65,14 +65,15 @@ export function SermonsBoard() {
   const uiPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const apiPage = uiPage - 1;
 
+  // 타입별 전체(비공개 제외)를 한 번 받아 화면에서 페이지를 나눈다
   const { data, isPending, isError, isFetching } = useQuery({
-    queryKey: ["videos", "sermons", apiPage, SERMONS_PAGE_SIZE, filterType],
-    queryFn: () => getSermonsVideosPage(apiPage, filterType || undefined),
+    queryKey: ["videos", "sermons", "playable", filterType],
+    queryFn: () => getPlayableVideos(filterType || undefined),
     placeholderData: (previousData) => previousData,
   });
 
-  const videos = data?.videos;
-  const totalElements = data?.totalElements ?? 0;
+  const videos = data?.slice(apiPage * SERMONS_PAGE_SIZE, (apiPage + 1) * SERMONS_PAGE_SIZE);
+  const totalElements = data?.length ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalElements / SERMONS_PAGE_SIZE));
 
   useEffect(() => {
