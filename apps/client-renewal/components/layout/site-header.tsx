@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronRight, Menu, Radio, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -243,15 +243,15 @@ export function SiteHeader() {
 
                 {/* 하단 고정: 자주 찾는 바로가기 */}
                 <div className="shrink-0 border-t border-[#EEF0F3] p-4">
-                  <a
-                    href="https://www.youtube.com/@myungmoonchurch"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-12 items-center justify-center gap-2 bg-[#0A1E51] text-[15px] font-semibold text-white transition-colors active:bg-[#16213D]"
-                  >
-                    <Radio className="size-[18px]" aria-hidden />
-                    유튜브 채널
-                  </a>
+                  <SheetClose asChild>
+                    <Link
+                      href="/news/bulletins"
+                      className="flex h-12 items-center justify-center gap-2 bg-[#0A1E51] text-[15px] font-semibold text-white transition-colors active:bg-[#16213D]"
+                    >
+                      <FileText className="size-[18px]" aria-hidden />
+                      주보 보기
+                    </Link>
+                  </SheetClose>
                 </div>
               </div>
             </SheetContent>
