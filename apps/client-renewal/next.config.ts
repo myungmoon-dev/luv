@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // 담임목사 페이지 임시 비공개: 정확히 /about/leadership 만 교역자로 보냄(하위 경로는 영향 없음)
+      {
+        source: "/about/leadership",
+        destination: "/about/leadership/minister",
+        permanent: false,
+      },
       {
         source: "/discipleship/newFamilly",
         destination: "/discipleship/new-family",
