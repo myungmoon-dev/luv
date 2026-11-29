@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, Radio, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -57,6 +57,12 @@ const navigation = [
 ];
 
 const MAIN_URL = "/";
+
+/** 쿼리 제외 경로가 현재 경로와 같거나 그 하위면 활성 */
+function isActiveHref(pathname: string, href: string) {
+  const path = href.split("?")[0];
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
 
 export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -158,50 +164,95 @@ export function SiteHeader() {
                 <span className="sr-only">메뉴 열기</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-80 bg-white p-0">
+            <SheetContent
+              side="right"
+              hideClose
+              className="w-[86vw] max-w-sm gap-0 border-l-0 bg-white p-0"
+            >
+              <SheetTitle className="sr-only">전체 메뉴</SheetTitle>
               <div className="flex h-full flex-col">
-                <div className="flex items-center gap-3 border-b bg-[#0A1E51] p-6">
-                  <Image
-                    src="/images/logo_horizon.svg"
-                    alt="명문교회 로고"
-                    width={120}
-                    height={40}
-                  />
+                {/* 상단: 사이트 헤더와 같은 높이(64px)의 네이비 바 + 흰색 닫기 */}
+                <div className="flex h-16 shrink-0 items-center justify-between bg-[#0A1E51] pl-5 pr-2">
+                  <SheetClose asChild>
+                    <Link href="/" aria-label="홈으로">
+                      <Image
+                        src="/images/logo_horizon.svg"
+                        alt="명문교회 로고"
+                        width={96}
+                        height={32}
+                      />
+                    </Link>
+                  </SheetClose>
+                  <SheetClose className="flex size-11 items-center justify-center text-white/90 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/60">
+                    <X className="size-6" aria-hidden />
+                    <span className="sr-only">메뉴 닫기</span>
+                  </SheetClose>
                 </div>
-                <nav className="flex-1 overflow-y-auto p-4">
+
+                {/* 메뉴: 대분류는 작은 회색 라벨, 하위 메뉴는 2열 — 한 화면에 대부분 보이도록 */}
+                <nav className="flex-1 overflow-y-auto px-5 pb-6">
                   {navigation.map((item) => (
-                    <div key={item.name} className="border-b border-[#E6E6E6]">
+                    <section
+                      key={item.name}
+                      className="border-b border-[#EEF0F3] py-5 last:border-b-0"
+                    >
                       {item.children ? (
-                        <div className="py-3">
-                          <span className="block px-3 py-2 text-xl font-semibold text-[#0A1E51]">
+                        <>
+                          <h3 className="mb-2 text-[13px] font-semibold text-[#8B95A1]">
                             {item.name}
-                          </span>
-                          <div className="ml-3">
-                            {item.children.map((child) => (
-                              <SheetClose key={child.name} asChild>
-                                <Link
-                                  href={child.href}
-                                  className="block rounded-md px-3 py-2 text-xl text-[#0A1E51] transition-colors hover:bg-[#eef1f6] hover:text-[#0A1E51] active:bg-[#e8ecf2]"
-                                >
-                                  {child.name}
-                                </Link>
-                              </SheetClose>
-                            ))}
-                          </div>
-                        </div>
+                          </h3>
+                          <ul className="grid grid-cols-2 gap-x-3">
+                            {item.children.map((child) => {
+                              const active = isActiveHref(pathname, child.href);
+                              return (
+                                <li key={child.name}>
+                                  <SheetClose asChild>
+                                    <Link
+                                      href={child.href}
+                                      aria-current={active ? "page" : undefined}
+                                      className={cn(
+                                        "-ml-2 block py-2.5 pl-2 text-[16px] transition-colors active:bg-[#F4F6F9]",
+                                        active
+                                          ? "border-l-2 border-[#0A1E51] font-bold text-[#0A1E51]"
+                                          : "text-[#333D4B]",
+                                      )}
+                                    >
+                                      {child.name}
+                                    </Link>
+                                  </SheetClose>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </>
                       ) : (
                         <SheetClose asChild>
                           <Link
                             href={item.href}
-                            className="block px-3 py-4 text-xl font-semibold text-[#0A1E51] transition-colors hover:bg-[#eef1f6] hover:text-[#0A1E51] active:bg-[#e8ecf2]"
+                            aria-current={isActiveHref(pathname, item.href) ? "page" : undefined}
+                            className="flex items-center justify-between py-1 text-[17px] font-bold text-[#0A1E51] active:opacity-70"
                           >
                             {item.name}
+                            <ChevronRight className="size-5 text-[#B0B8C1]" aria-hidden />
                           </Link>
                         </SheetClose>
                       )}
-                    </div>
+                    </section>
                   ))}
                 </nav>
+
+                {/* 하단 고정: 자주 찾는 바로가기 */}
+                <div className="shrink-0 border-t border-[#EEF0F3] p-4">
+                  <a
+                    href="https://www.youtube.com/@myungmoonchurch"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-12 items-center justify-center gap-2 bg-[#0A1E51] text-[15px] font-semibold text-white transition-colors active:bg-[#16213D]"
+                  >
+                    <Radio className="size-[18px]" aria-hidden />
+                    유튜브 채널
+                  </a>
+                </div>
               </div>
             </SheetContent>
           </Sheet>
