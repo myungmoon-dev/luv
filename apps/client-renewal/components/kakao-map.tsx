@@ -16,7 +16,13 @@ export function KakaoMap({ address, className }: KakaoMapProps) {
   const appKey = process.env.NEXT_PUBLIC_KAKAOMAP_KEY;
 
   useEffect(() => {
-    if (!appKey || !scriptReady || !mapRef.current || typeof window === "undefined" || !window.kakao?.maps) {
+    if (
+      !appKey ||
+      !scriptReady ||
+      !mapRef.current ||
+      typeof window === "undefined" ||
+      !window.kakao?.maps
+    ) {
       return;
     }
 
@@ -65,7 +71,11 @@ export function KakaoMap({ address, className }: KakaoMapProps) {
       <Script
         src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${appKey}&autoload=false&libraries=services`}
         strategy="afterInteractive"
+        // 같은 src의 Script가 여러 개일 때(지도 2개) 두 콜백이 서로 다른 경우를 보완한다.
+        // - onLoad: 동시에 마운트된 인스턴스 모두 호출됨, 단 이미 로드된 뒤 다시 마운트되면(페이지 재진입) 호출 안 됨
+        // - onReady: 재마운트 시 호출됨, 단 동시에 마운트된 두 번째 인스턴스에는 호출 안 됨
         onLoad={() => setScriptReady(true)}
+        onReady={() => setScriptReady(true)}
       />
       <div
         ref={mapRef}
