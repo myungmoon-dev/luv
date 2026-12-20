@@ -14,7 +14,7 @@ export const aboutSectionNavItems = [
     match: (p: string) => p.startsWith("/about/vision"),
   },
   {
-    href: "/about/leadership/minister",
+    href: "/about/leadership",
     label: "섬기는 분들",
     icon: Users,
     match: (p: string) => p.startsWith("/about/leadership"),
