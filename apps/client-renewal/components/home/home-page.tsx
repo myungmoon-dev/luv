@@ -27,7 +27,7 @@ import { YoutubeVideo } from "@/components/youtube/youtube-video";
  * 지정한 hover 색이 무시되므로 Link에 직접 스타일을 준다.
  */
 const HERO_BTN =
-  "inline-flex h-12 items-center justify-center gap-2 border px-4 text-[15px] font-semibold transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#2453C9] focus-visible:ring-offset-2 sm:h-14 sm:min-w-[200px] sm:px-7 sm:text-base";
+  "inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap border px-3 text-[15px] font-semibold transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#2453C9] focus-visible:ring-offset-2 sm:h-14 sm:min-w-[200px] sm:gap-2 sm:px-7 sm:text-base";
 
 function TopHeroYoutube({ youtubeUrl }: { youtubeUrl?: string }) {
   const videoId = youtubeUrl ? getYoutubeIdFromUrl(youtubeUrl) : null;
@@ -162,8 +162,8 @@ export function HomePage() {
                   사랑의 시작, 명문교회에 오신 것을 환영합니다!
                 </p>
               </div>
-              {/* 주 버튼(라이브, 채움) / 보조 버튼(가정 예배, 테두리) — 모바일은 2열 같은 너비 */}
-              <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-4">
+              {/* 주 버튼(라이브, 채움) / 보조 버튼(가정 예배, 테두리) — 모바일은 2열 같은 너비, 360px 미만은 1열 */}
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:gap-4">
                 <Link
                   href={live?.url || "https://www.youtube.com/@myungmoonchurch"}
                   target="_blank"
@@ -173,7 +173,7 @@ export function HomePage() {
                   <Radio className="size-[18px] shrink-0" aria-hidden />
                   유튜브 라이브
                   <ArrowUpRight
-                    className="size-4 shrink-0 opacity-70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="hidden size-4 shrink-0 opacity-70 transition-transform sm:block group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                     aria-hidden
                   />
                 </Link>
